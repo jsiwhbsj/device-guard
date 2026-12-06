@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserSecurityProfile": {
+      "title": "UserSecurityProfile",
+      "description": "User-scoped Device Guard security configuration and protection posture.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "email": { "type": "string", "description": "Primary Google account email." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "pinConfigured": { "type": "boolean", "description": "Whether local security PIN is set." },
+        "pinLength": { "type": "integer", "description": "Configured PIN length (4 or 6)." },
+        "biometricEnabled": { "type": "boolean", "description": "Whether biometric unlock is enabled." },
+        "intruderThreshold": { "type": "integer", "description": "Failed PIN attempts before intruder capture." },
+        "autoAlarmOnIntruder": { "type": "boolean", "description": "Whether intruder lockout triggers alarm." },
+        "motionGuardArmed": { "type": "boolean", "description": "Motion theft sensor guard status." },
+        "simGuardArmed": { "type": "boolean", "description": "SIM change protection status." },
+        "usbGuardArmed": { "type": "boolean", "description": "USB connection protection status." },
+        "batteryGuardArmed": { "type": "boolean", "description": "Low battery alert protection status." },
+        "lowBatteryThreshold": { "type": "integer", "description": "Battery percentage alert threshold." },
+        "appLockEnabled": { "type": "boolean", "description": "App Lock protection status." },
+        "alertEmail": { "type": "string", "description": "Target email for security notifications." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": [
+        "userId", "email", "displayName", "pinConfigured", "pinLength",
+        "biometricEnabled", "intruderThreshold", "autoAlarmOnIntruder",
+        "motionGuardArmed", "simGuardArmed", "usbGuardArmed",
+        "batteryGuardArmed", "lowBatteryThreshold", "appLockEnabled",
+        "alertEmail", "createdAt", "updatedAt"
+      ]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Audit log entry for failed PIN attempts, intruder captures, hardware, and SOS triggers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["INTRUDER", "PIN_AUTH", "MOTION", "SIM", "USB", "BATTERY", "SOS", "APP_LOCK", "BACKUP", "SYSTEM"] },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "photoPath": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "severity", "title", "details", "createdAt", "updatedAt"]
+    },
+    "LocationRecord": {
+      "title": "LocationRecord",
+      "description": "GPS location fix and tracking history point.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "accuracyMeters": { "type": "number" },
+        "provider": { "type": "string" },
+        "address": { "type": "string" },
+        "triggerSource": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "latitude", "longitude", "accuracyMeters", "provider", "triggerSource", "createdAt", "updatedAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Trusted emergency contact for SOS alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "relationship": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "relationship", "createdAt", "updatedAt"]
+    },
+    "EmailAlertRecord": {
+      "title": "EmailAlertRecord",
+      "description": "Dispatched or queued security email notification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "recipientEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "eventCategory": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["DISPATCHED", "QUEUED_IN_CLOUD", "FAILED", "LOCAL_INTENT"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "recipientEmail", "subject", "body", "eventCategory", "deliveryStatus", "createdAt", "updatedAt"]
+    },
+    "EncryptedBackup": {
+      "title": "EncryptedBackup",
+      "description": "AES-256-GCM encrypted backup snapshot of Device Guard settings, contacts, and logs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "ciphertextBase64": { "type": "string" },
+        "ivBase64": { "type": "string" },
+        "saltBase64": { "type": "string" },
+        "algorithm": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "ciphertextBase64", "ivBase64", "saltBase64", "algorithm", "itemCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSecurityProfile" },
+      "description": "Authenticated user's Device Guard security profile and configuration."
+    },
+    "/users/{userId}/security_events/{eventId}": {
+      "schema": { "$ref": "#/entities/SecurityEvent" },
+      "description": "User-owned security events and failed PIN attempt history."
+    },
+    "/users/{userId}/location_history/{locationId}": {
+      "schema": { "$ref": "#/entities/LocationRecord" },
+      "description": "User-owned GPS location history records."
+    },
+    "/users/{userId}/emergency_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "User-owned trusted emergency contacts."
+    },
+    "/users/{userId}/email_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/EmailAlertRecord" },
+      "description": "User-owned security email notification audit log."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/EncryptedBackup" },
+      "description": "User-owned AES-GCM encrypted cloud backups."
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "project_info": {
+    "project_number": "411118862303",
+    "project_id": "gen-lang-client-0037501348",
+    "storage_bucket": "gen-lang-client-0037501348.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411118862303:android:414a0c4b254d8acc39ce6a",
+        "android_client_info": {
+          "package_name": "com.aistudio.deviceguard.tjdqrw"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "411118862303-5abimqccbs3s0quf50f64jpfphs1g2hg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.deviceguard.tjdqrw",
+            "certificate_hash": "855f0da6e0fa6f23ee9a97fe42081c51b508304c"
+          }
+        },
+        {
+          "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQiGoKKtm4dG_R_vAOetyqvUuXeJJ7eSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411118862303:android:ccd58560c6197baf39ce6a",
+        "android_client_info": {
+          "package_name": "com.aistudio.smarthub.kxmpzq"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "411118862303-33qghmo2ticsg4h2g4oq9d6pic1nh80g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.smarthub.kxmpzq",
+            "certificate_hash": "3228ffdf3bd115b0eb167901083226c7185f25fd"
+          }
+        },
+        {
+          "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQiGoKKtm4dG_R_vAOetyqvUuXeJJ7eSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411118862303:android:9bfb67dec1f8d47239ce6a",
+        "android_client_info": {
+          "package_name": "com.aistudio.smartremote.xkqrmz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "411118862303-eterre8mhk46m3mul1u1dn12eheis037.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.smartremote.xkqrmz",
+            "certificate_hash": "fefd0537b6ec90965b2c5983744eb0d9e53d1bb1"
+          }
+        },
+        {
+          "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQiGoKKtm4dG_R_vAOetyqvUuXeJJ7eSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411118862303:android:d9679fc8a0094a3839ce6a",
+        "android_client_info": {
+          "package_name": "com.fastx.vpn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "411118862303-893uukiccg7s25723ehu8vkvscpdoqtv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fastx.vpn",
+            "certificate_hash": "575275eb67e161acfbf78043d357b3d2c42a9404"
+          }
+        },
+        {
+          "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQiGoKKtm4dG_R_vAOetyqvUuXeJJ7eSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "411118862303-gh4o4fav5t9jfq66qttcs4uensib29u8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

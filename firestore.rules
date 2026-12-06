@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default-deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserSecurityProfile(data, userId) {
+      return data.userId == userId &&
+        data.email is string && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() <= 100 &&
+        data.pinConfigured is bool &&
+        data.pinLength is int && (data.pinLength == 4 || data.pinLength == 6) &&
+        data.biometricEnabled is bool &&
+        data.intruderThreshold is int && data.intruderThreshold >= 1 && data.intruderThreshold <= 10 &&
+        data.autoAlarmOnIntruder is bool &&
+        data.motionGuardArmed is bool &&
+        data.simGuardArmed is bool &&
+        data.usbGuardArmed is bool &&
+        data.batteryGuardArmed is bool &&
+        data.lowBatteryThreshold is int && data.lowBatteryThreshold >= 5 && data.lowBatteryThreshold <= 50 &&
+        data.appLockEnabled is bool &&
+        data.alertEmail is string && data.alertEmail.size() <= 200 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityEvent(data, userId) {
+      return data.userId == userId &&
+        data.category in ['INTRUDER', 'PIN_AUTH', 'MOTION', 'SIM', 'USB', 'BATTERY', 'SOS', 'APP_LOCK', 'BACKUP', 'SYSTEM'] &&
+        data.severity in ['INFO', 'WARNING', 'CRITICAL'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.details is string && data.details.size() <= 1000 &&
+        (!('photoPath' in data) || (data.photoPath is string && data.photoPath.size() <= 300)) &&
+        (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+        (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLocationRecord(data, userId) {
+      return data.userId == userId &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        data.accuracyMeters is number && data.accuracyMeters >= 0 &&
+        data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 40 &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 300)) &&
+        data.triggerSource is string && data.triggerSource.size() >= 1 && data.triggerSource.size() <= 60 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmergencyContact(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+        data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 50 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEmailAlertRecord(data, userId) {
+      return data.userId == userId &&
+        data.recipientEmail is string && data.recipientEmail.size() >= 1 && data.recipientEmail.size() <= 200 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+        data.eventCategory is string && data.eventCategory.size() >= 1 && data.eventCategory.size() <= 40 &&
+        data.deliveryStatus in ['DISPATCHED', 'QUEUED_IN_CLOUD', 'FAILED', 'LOCAL_INTENT'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidEncryptedBackup(data, userId) {
+      return data.userId == userId &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 100 &&
+        data.ciphertextBase64 is string && data.ciphertextBase64.size() >= 1 && data.ciphertextBase64.size() <= 500000 &&
+        data.ivBase64 is string && data.ivBase64.size() >= 1 && data.ivBase64.size() <= 100 &&
+        data.saltBase64 is string && data.saltBase64.size() >= 1 && data.saltBase64.size() <= 100 &&
+        data.algorithm is string && data.algorithm.size() >= 1 && data.algorithm.size() <= 50 &&
+        data.itemCount is int && data.itemCount >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'email', 'displayName', 'pinConfigured', 'pinLength',
+          'biometricEnabled', 'intruderThreshold', 'autoAlarmOnIntruder',
+          'motionGuardArmed', 'simGuardArmed', 'usbGuardArmed',
+          'batteryGuardArmed', 'lowBatteryThreshold', 'appLockEnabled',
+          'alertEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'email', 'displayName', 'pinConfigured', 'pinLength',
+          'biometricEnabled', 'intruderThreshold', 'autoAlarmOnIntruder',
+          'motionGuardArmed', 'simGuardArmed', 'usbGuardArmed',
+          'batteryGuardArmed', 'lowBatteryThreshold', 'appLockEnabled',
+          'alertEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserSecurityProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserSecurityProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'pinConfigured', 'pinLength',
+          'biometricEnabled', 'intruderThreshold', 'autoAlarmOnIntruder',
+          'motionGuardArmed', 'simGuardArmed', 'usbGuardArmed',
+          'batteryGuardArmed', 'lowBatteryThreshold', 'appLockEnabled',
+          'alertEmail', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /security_events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll(['userId', 'category', 'severity', 'title', 'details', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'category', 'severity', 'title', 'details', 'photoPath', 'latitude', 'longitude', 'createdAt', 'updatedAt']) &&
+          isValidSecurityEvent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(eventId) &&
+          isValidSecurityEvent(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'details', 'severity', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /location_history/{locationId} {
+        allow get: if isOwner(userId) && isValidId(locationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(locationId) &&
+          incoming().keys().hasAll(['userId', 'latitude', 'longitude', 'accuracyMeters', 'provider', 'triggerSource', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'latitude', 'longitude', 'accuracyMeters', 'provider', 'address', 'triggerSource', 'createdAt', 'updatedAt']) &&
+          isValidLocationRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(locationId) &&
+          isValidLocationRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['address', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(locationId);
+      }
+
+      match /emergency_contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(contactId) &&
+          incoming().keys().hasAll(['userId', 'name', 'phone', 'relationship', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'phone', 'email', 'relationship', 'createdAt', 'updatedAt']) &&
+          isValidEmergencyContact(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(contactId) &&
+          isValidEmergencyContact(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'relationship', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(contactId);
+      }
+
+      match /email_alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(alertId) &&
+          incoming().keys().hasAll(['userId', 'recipientEmail', 'subject', 'body', 'eventCategory', 'deliveryStatus', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'recipientEmail', 'subject', 'body', 'eventCategory', 'deliveryStatus', 'createdAt', 'updatedAt']) &&
+          isValidEmailAlertRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(alertId) &&
+          isValidEmailAlertRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /backups/{backupId} {
+        allow get: if isOwner(userId) && isValidId(backupId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(backupId) &&
+          incoming().keys().hasAll(['userId', 'label', 'ciphertextBase64', 'ivBase64', 'saltBase64', 'algorithm', 'itemCount', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'label', 'ciphertextBase64', 'ivBase64', 'saltBase64', 'algorithm', 'itemCount', 'createdAt', 'updatedAt']) &&
+          isValidEncryptedBackup(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(backupId);
+      }
+    }
+  }
+}

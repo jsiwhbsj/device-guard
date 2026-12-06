@@ -1,0 +1,6 @@
+{
+  "name": "Device Guard",
+  "description": "Comprehensive mobile security, anti-theft, intruder detection, location tracking, emergency SOS, and app lock protection suite by TAJUDDIN.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
