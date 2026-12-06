@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Device Guard</string>
+    <string name="developer_name">TAJUDDIN</string>
+    <string name="developer_credit">Developed by TAJUDDIN</string>
+    <string name="support_gmail_placeholder">your.support@gmail.com</string>
+    <string name="device_admin_description">Device Guard uses Device Administrator privileges strictly to prevent unauthorized uninstallation and enable immediate screen locking.</string>
+    <string name="channel_security_alerts_name">Security Alerts</string>
+    <string name="channel_security_alerts_desc">Alerts for intruder attempts, SIM changes, USB events, motion detection, and SOS.</string>
+    <string name="channel_monitor_service_name">Protection Service</string>
+    <string name="channel_monitor_service_desc">Active status for motion, USB, battery, location, and app lock monitoring.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_subtitle">Sign in to sync your security settings</string>
+    <string name="pin_setup_title">Set Security PIN</string>
+    <string name="pin_unlock_title">Enter Security PIN</string>
+    <string name="emergency_sos_label">Emergency SOS</string>
+</resources>
